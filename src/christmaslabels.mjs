@@ -16,14 +16,36 @@ const BOTTOM_MARGIN = 16;
 const LABEL_WIDTH = 198;
 const LABEL_HEIGHT = 72;
 
+const fonts = {
+  PTSerif: {
+    font: 'PTSerif.ttc',
+    fontFamily: 'PTSerif-Regular',
+    fontSize: 9
+  },
+  AppleChancery: {
+    font: 'Apple Chancery.ttf',
+    fontSize: 9
+  }
+}
+
 // Number of labels to skip before printing. Useful when you have a partially-used sheet.
 let skip = 0;
+
+let font = fonts.AppleChancery;
 const contacts = [];
 
 for (let i = 0; i < process.argv.length; i++) {
   if (process.argv[i] === '--skip') {
     skip = parseInt(process.argv[i + 1]);
-    break;
+    continue;
+  }
+  if (process.argv[i] === '--font') {
+    font = fonts[process.argv[i + 1]];
+    if (!font) {
+      console.error(`Font ${process.argv[i + 1]} is not defined.`);
+      process.exit(1);
+    }
+    continue;
   }
 }
 
@@ -39,8 +61,11 @@ function printAddresses(contacts) {
       { top: TOP_MARGIN, bottom: BOTTOM_MARGIN, left: LEFT_MARGIN, right: RIGHT_MARGIN }
   });
   doc.pipe(fs.createWriteStream('labels.pdf'));
-  doc.font('PTSerif.ttc', 'PTSerif-Regular');
-  doc.fontSize(9);
+  if (font.fontFamily) {
+    doc.font(font.font, font.fontFamily, font.fontSize);
+  } else {
+    doc.font(font.font, font.fontSize);
+  }
   let i = skip;
 
   for (const contact of contacts) {
